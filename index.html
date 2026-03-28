@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Método ROTA · Gestor de Milhas</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+
+  <!-- ── Header ── -->
+  <header>
+    <div class="logo">Método ROTA · Gestor de Milhas</div>
+    <h1>Sua <span>ROTA</span> para as milhas</h1>
+  </header>
+
+  <!-- ── Banner Método ROTA ── -->
+  <div class="rota-banner">
+    <div class="rota-eyebrow">Método ROTA</div>
+    <div class="rota-hl">Do acúmulo ao bilhete em 4 passos</div>
+    <div class="rota-sub">Clique em cada etapa para explorar como ela se conecta ao seu planejamento.</div>
+
+    <div class="rota-steps">
+      <div class="rs" id="rs-r" onclick="toggleRota('r')">
+        <div class="rs-letter">R</div>
+        <div class="rs-title">Receita de Milhas</div>
+        <div class="rs-tag">acúmulo orgânico</div>
+        <div class="rs-detail" id="rd-r">
+          Transforme gastos inevitáveis do dia a dia em receita mensal de pontos — cartão,
+          portais parceiros e assinaturas, sem gastar a mais.
+          <span class="rs-link" onclick="event.stopPropagation(); sTabById('saldo')">Ver meu saldo →</span>
+        </div>
+      </div>
+
+      <div class="rs" id="rs-o" onclick="toggleRota('o')">
+        <div class="rs-letter">O</div>
+        <div class="rs-title">Otimização de Pontos</div>
+        <div class="rs-tag">transferência bonificada</div>
+        <div class="rs-detail" id="rd-o">
+          Aguarde janelas de 80–100%+ de bônus. O CPM cai pela metade —
+          diferença entre pagar R$ 35 ou R$ 17 por milheiro.
+          <span class="rs-link" onclick="event.stopPropagation(); sTabById('calc')">Calcular CPM →</span>
+        </div>
+      </div>
+
+      <div class="rs" id="rs-t" onclick="toggleRota('t')">
+        <div class="rs-letter">T</div>
+        <div class="rs-title">Trajeto Definido</div>
+        <div class="rs-tag">inteligência de busca</div>
+        <div class="rs-detail" id="rd-t">
+          Valide se a rota vale o custo antes de emitir. Compare emissão com milhas
+          vs. compra no dinheiro — a calculadora dá o veredito.
+          <span class="rs-link" onclick="event.stopPropagation(); sTabById('calc')">Calcular emissão →</span>
+        </div>
+      </div>
+
+      <div class="rs" id="rs-a" onclick="toggleRota('a')">
+        <div class="rs-letter">A</div>
+        <div class="rs-title">Aquisição do Bilhete</div>
+        <div class="rs-tag">execução final</div>
+        <div class="rs-detail" id="rd-a">
+          Execute com precisão. Taxa de embarque, milhas e custo-benefício verificados —
+          essa é a última milha antes do embarque.
+          <span class="rs-link" onclick="event.stopPropagation(); sTabById('intro')">Ver guia completo →</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rota-foot">
+      <div class="rota-foot-dot"></div>
+      <div class="rota-foot-line"></div>
+      <div class="rota-foot-txt">cada aba corresponde a uma etapa da sua ROTA</div>
+      <div class="rota-foot-line"></div>
+      <div class="rota-foot-dot"></div>
+    </div>
+  </div>
+
+  <!-- ── Tabs ── -->
+  <div class="tabs">
+    <button class="tab on" id="tab-saldo" onclick="sTab('saldo', this)">R · Meu saldo</button>
+    <button class="tab"    id="tab-calc"  onclick="sTab('calc', this)">O · T · Calculadoras</button>
+    <button class="tab"    id="tab-intro" onclick="sTab('intro', this)">A · Iniciantes</button>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       ABA 1 · MEU SALDO
+  ════════════════════════════════════ -->
+  <div id="pg-saldo" class="page on">
+
+    <!-- Métricas -->
+    <div class="metrics">
+      <div class="met">
+        <div class="met-l">Total de pontos</div>
+        <div class="met-v" id="m-pts">0</div>
+        <div class="met-s">em todos os programas</div>
+      </div>
+      <div class="met">
+        <div class="met-l">Total de milheiros</div>
+        <div class="met-v" id="m-milh">0</div>
+        <div class="met-s">base 1.000 pontos</div>
+      </div>
+      <div class="met">
+        <div class="met-l">Valor estimado</div>
+        <div class="met-v teal" id="m-val">R$ 0</div>
+        <div class="met-s">pelo CPM médio de mercado</div>
+      </div>
+      <div class="met">
+        <div class="met-l">Score de eficiência</div>
+        <div class="met-v" id="m-score" style="color:var(--tx3)">—</div>
+        <div class="met-s" id="m-score-lbl">insira seus dados</div>
+      </div>
+    </div>
+
+    <!-- Barra de score -->
+    <div class="score-wrap" id="score-wrap" style="display:none">
+      <div class="sc-left">
+        <div class="sc-num" id="sc-num">0</div>
+        <div class="sc-lbl">/ 100 pts</div>
+      </div>
+      <div class="sc-right">
+        <div class="sc-track"><div class="sc-fill" id="sc-fill" style="width:0%"></div></div>
+        <div class="sc-breakdown" id="sc-bd"></div>
+      </div>
+    </div>
+
+    <!-- Insights automáticos -->
+    <div class="ins-panel" id="ins-panel">
+      <div class="hint">Insira seus pontos abaixo para receber insights automáticos sobre o seu saldo.</div>
+    </div>
+
+    <!-- Cards de programas -->
+    <div class="pgrid" id="pgrid"></div>
+
+    <!-- Gráfico de barras -->
+    <div class="bars-card">
+      <div class="bars-title">Distribuição por programa</div>
+      <div id="bars"></div>
+    </div>
+
+  </div><!-- /pg-saldo -->
+
+  <!-- ═══════════════════════════════════
+       ABA 2 · CALCULADORAS
+  ════════════════════════════════════ -->
+  <div id="pg-calc" class="page">
+    <div class="cgrid">
+
+      <!-- CPM -->
+      <div class="cc">
+        <div class="cc-title">Custo por Milheiro <span class="cc-badge">O</span></div>
+        <div class="cc-desc">Quanto você realmente pagou por cada 1.000 milhas. Selecione o programa destino para receber o veredito de compra.</div>
+
+        <div class="fld">
+          <label>Valor total pago (R$)</label>
+          <input type="number" id="cv" placeholder="ex: 175" oninput="cCPM()" min="0" step=".01">
+        </div>
+        <div class="fld">
+          <label>Pontos recebidos</label>
+          <input type="number" id="cp" placeholder="ex: 5000" oninput="cCPM()" min="0">
+        </div>
+        <div class="fld">
+          <label>Bonificação de transferência (%)</label>
+          <input type="number" id="cb" placeholder="ex: 100" value="0" oninput="cCPM()" min="0" max="300">
+        </div>
+        <div class="fld">
+          <label>Programa destino</label>
+          <select id="cprog" onchange="cCPM()">
+            <option value="">Selecione para veredito</option>
+            <option value="azul">Azul / Tudo Azul (ref. R$ 14–17)</option>
+            <option value="smiles">Smiles GOL (ref. R$ 14–16)</option>
+            <option value="latam">Latam Pass (ref. R$ 24–26)</option>
+            <option value="tap">TAP Miles&amp;Go (ref. R$ 40–45)</option>
+          </select>
+        </div>
+
+        <div class="rb" id="cr"><div class="hint">Preencha os campos para calcular.</div></div>
+        <div id="cpm-verdict"></div>
+
+        <div class="ref-blk">
+          <div class="ref-tt">CPM de referência</div>
+          <div class="rref"><div class="rdot" style="background:#1D9E75"></div><div class="rpn">Azul / Tudo Azul</div><div class="rrg">R$ 14–17</div></div>
+          <div class="rref"><div class="rdot" style="background:#e05b8a"></div><div class="rpn">Smiles (GOL)</div><div class="rrg">R$ 14–16</div></div>
+          <div class="rref"><div class="rdot" style="background:#4d9ef7"></div><div class="rpn">Latam Pass</div><div class="rrg">R$ 24–26</div></div>
+          <div class="rref"><div class="rdot" style="background:#f07c3f"></div><div class="rpn">TAP Miles&amp;Go</div><div class="rrg">R$ 40–45</div></div>
+        </div>
+      </div>
+
+      <!-- Emissão -->
+      <div class="cc">
+        <div class="cc-title">Custo de Emissão <span class="cc-badge">T</span></div>
+        <div class="cc-desc">Vale usar as milhas ou comprar no dinheiro? Informe o preço da passagem e o valor na HotMilhas para o veredito completo.</div>
+
+        <div class="fld">
+          <label>Programa</label>
+          <select id="ep" onchange="cEm()">
+            <option value="">Selecione...</option>
+            <option value="15.5">Azul / Tudo Azul — CPM R$ 15,50</option>
+            <option value="15">Smiles (GOL) — CPM R$ 15,00</option>
+            <option value="25">Latam Pass — CPM R$ 25,00</option>
+            <option value="42">TAP Miles&amp;Go — CPM R$ 42,00</option>
+            <option value="custom">CPM personalizado</option>
+          </select>
+        </div>
+        <div class="fld" id="ecw" style="display:none">
+          <label>CPM personalizado (R$)</label>
+          <input type="number" id="ecc" placeholder="ex: 17" oninput="cEm()" min="0" step=".1">
+        </div>
+        <div class="fld">
+          <label>Milhas necessárias para emitir</label>
+          <input type="number" id="em" placeholder="ex: 30000" oninput="cEm()" min="0">
+        </div>
+        <div class="fld">
+          <label>Preço da passagem em dinheiro (R$)</label>
+          <input type="number" id="epr" placeholder="ex: 800" oninput="cEm()" min="0">
+        </div>
+        <div class="fld">
+          <label>Valor de venda HotMilhas (R$ por milheiro) — opcional</label>
+          <input type="number" id="ehot" placeholder="ex: 16" oninput="cEm()" min="0" step=".1">
+        </div>
+
+        <div class="rb" id="er"><div class="hint">Preencha os campos para calcular.</div></div>
+        <div id="em-verdict"></div>
+      </div>
+
+    </div>
+  </div><!-- /pg-calc -->
+
+  <!-- ═══════════════════════════════════
+       ABA 3 · INICIANTES
+  ════════════════════════════════════ -->
+  <div id="pg-intro" class="page">
+
+    <div class="pbar-w">
+      <div class="pbar-t"><div class="pbar-f" id="pf" style="width:20%"></div></div>
+      <div class="pbar-l" id="pl">01 / 05</div>
+    </div>
+    <div class="lnav" id="lnav"></div>
+
+    <!-- Lição 1 -->
+    <div class="les on" id="l0">
+      <div class="lt">O ecossistema de milhas</div>
+      <div class="lb">Milhas são a moeda dos programas de fidelidade. Você acumula pontos nos <strong>programas de bancos</strong> e transfere — em sentido único — para os <strong>programas das cias aéreas</strong>, onde viram passagens ou podem ser vendidas.</div>
+
+      <div class="flow">
+        <div class="fb">Cartão de crédito</div>
+        <div class="fa">→</div>
+        <div class="fb ac">Programa do banco<br><span style="font-size:10px;font-weight:400">Livelo · Esfera · Iupp · Átomos</span></div>
+        <div class="fa">→</div>
+        <div class="fb ac">Cia aérea<br><span style="font-size:10px;font-weight:400">Smiles · TudoAzul · Latam · TAP</span></div>
+        <div class="fa">→</div>
+        <div class="fb">Passagem ou venda</div>
+      </div>
+
+      <div class="lb">A transferência é <strong>sentido único</strong>. Não é possível retornar os pontos ao banco.</div>
+
+      <div style="margin-bottom:11px">
+        <div class="sec-lbl">Programas de bancos (acúmulo)</div>
+        <div class="ppairs">
+          <div class="pp"><div class="pp-d" style="background:#f07c3f"></div><div><div class="pp-n">Livelo</div><div class="pp-s">BB e Bradesco · aberto a todos</div></div></div>
+          <div class="pp"><div class="pp-d" style="background:#9b7ef8"></div><div><div class="pp-n">Esfera</div><div class="pp-s">Santander</div></div></div>
+          <div class="pp"><div class="pp-d" style="background:#4d9ef7"></div><div><div class="pp-n">Iupp</div><div class="pp-s">Itaú</div></div></div>
+          <div class="pp"><div class="pp-d" style="background:#f5c518"></div><div><div class="pp-n">C6 Átomos</div><div class="pp-s">C6 Bank</div></div></div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:13px">
+        <div class="sec-lbl">Programas das cias aéreas (resgate)</div>
+        <div class="ppairs">
+          <div class="pp"><div class="pp-d" style="background:#1D9E75"></div><div><div class="pp-n">Tudo Azul</div><div class="pp-s">Azul Linhas Aéreas</div></div></div>
+          <div class="pp"><div class="pp-d" style="background:#e05b8a"></div><div><div class="pp-n">Smiles</div><div class="pp-s">GOL</div></div></div>
+          <div class="pp"><div class="pp-d" style="background:#4d9ef7"></div><div><div class="pp-n">Latam Pass</div><div class="pp-s">Latam</div></div></div>
+          <div class="pp"><div class="pp-d" style="background:#f07c3f"></div><div><div class="pp-n">TAP Miles&amp;Go</div><div class="pp-s">TAP Air Portugal</div></div></div>
+        </div>
+      </div>
+
+      <div class="qb" id="qb0">
+        <div class="qq">Para onde você transfere pontos do Livelo?</div>
+        <div class="qopts">
+          <div class="qo">Para outro programa de banco (ex: Iupp)</div>
+          <div class="qo">Para um programa de cia aérea (ex: Smiles, TudoAzul)</div>
+          <div class="qo">Diretamente para o cartão de crédito</div>
+        </div>
+        <div class="qfb" id="f0"></div>
+      </div>
+    </div>
+
+    <!-- Lição 2 -->
+    <div class="les" id="l1">
+      <div class="lt">Milheiro e CPM</div>
+      <div class="lb">Dois conceitos que você vai usar em toda decisão com milhas.</div>
+      <div class="ec"><div class="ec-l">Milheiro</div>Unidade = 1.000 pontos ou milhas. Facilita comparar custos entre programas.<br><strong>100.000 pontos = 100 milheiros</strong></div>
+      <div class="ec"><div class="ec-l">CPM — Custo por Milheiro</div>Quanto você pagou por cada 1.000 milhas. É o termômetro de qualquer compra ou transferência.<br><strong>CPM = valor pago ÷ número de milheiros</strong></div>
+      <div class="lb">Simule aqui:</div>
+      <div class="sim-row">
+        <div class="fld"><label>Valor pago (R$)</label><input type="number" id="sv" placeholder="175" oninput="simC()" min="0" step=".01"></div>
+        <div class="fld"><label>Pontos recebidos</label><input type="number" id="sp" placeholder="10000" oninput="simC()" min="0"></div>
+        <div class="sim-out" id="so">CPM: —</div>
+      </div>
+      <div class="lb">CPM abaixo de R$ 17 é ótimo para Azul e Smiles. Para Latam, abaixo de R$ 26.</div>
+      <div class="qb" id="qb1">
+        <div class="qq">Você pagou R$ 200 e recebeu 20.000 pontos. Qual é o CPM?</div>
+        <div class="qopts">
+          <div class="qo">R$ 5,00</div><div class="qo">R$ 20,00</div>
+          <div class="qo">R$ 10,00</div><div class="qo">R$ 100,00</div>
+        </div>
+        <div class="qfb" id="f1"></div>
+      </div>
+    </div>
+
+    <!-- Lição 3 -->
+    <div class="les" id="l2">
+      <div class="lt">Transferência bonificada</div>
+      <div class="lb">Periodicamente os programas das cias aéreas oferecem bônus ao receber pontos dos bancos. Com 100% de bônus, cada ponto vira 2 milhas — o CPM cai pela metade.</div>
+      <div class="ec"><div class="ec-l">Exemplo com 100% de bônus</div>5.000 pontos Livelo + 100% bônus para Smiles = <strong>10.000 milhas</strong><br>Se pagou R$ 175: CPM = R$ 175 ÷ 10 = <strong>R$ 17,50</strong>. Sem bônus seria R$ 35,00.</div>
+      <div class="lb">Onde monitorar promoções:</div>
+      <div class="ppairs" style="margin-bottom:13px">
+        <div class="pp"><div class="pp-d" style="background:#f07c3f"></div><div><div class="pp-n">App Oktoplus</div><div class="pp-s">alertas em tempo real</div></div></div>
+        <div class="pp"><div class="pp-d" style="background:#4d9ef7"></div><div><div class="pp-n">Redes sociais</div><div class="pp-s">Livelo, Smiles, Latam</div></div></div>
+      </div>
+      <div class="qb" id="qb2">
+        <div class="qq">10.000 pontos Livelo + 100% de bônus para Smiles. Quantas milhas?</div>
+        <div class="qopts">
+          <div class="qo">10.000 milhas</div><div class="qo">20.000 milhas</div>
+          <div class="qo">5.000 milhas</div><div class="qo">15.000 milhas</div>
+        </div>
+        <div class="qfb" id="f2"></div>
+      </div>
+    </div>
+
+    <!-- Lição 4 -->
+    <div class="les" id="l3">
+      <div class="lt">Emitir ou vender as milhas?</div>
+      <div class="lb">Milhas podem emitir passagens ou ser vendidas (HotMilhas, MaxMilhas). A decisão depende de qual opção gera mais valor real.</div>
+      <div class="ec"><div class="ec-l">Regra de ouro</div><strong>Valor das milhas &gt; preço da passagem</strong> → venda e compre no dinheiro. Sobra troco.<br><strong>Valor das milhas &lt; preço da passagem</strong> → emita. Você economiza.</div>
+      <div class="ec"><div class="ec-l">Exemplo</div>Passagem: R$ 1.500 · Milhas: 100.000 · HotMilhas paga R$ 20/mil<br>100 × R$ 20 = <strong>R$ 2.000</strong> → Venda e compre. <strong>Sobram R$ 500.</strong></div>
+      <div class="qb" id="qb3">
+        <div class="qq">Passagem R$ 900. Você tem 60.000 milhas Smiles. HotMilhas paga R$ 16/mil. O que fazer?</div>
+        <div class="qopts">
+          <div class="qo">Emitir com milhas — sempre vale mais</div>
+          <div class="qo">Vender as milhas (R$ 960) e comprar no dinheiro (R$ 900). Sobram R$ 60.</div>
+          <div class="qo">Trocar por produtos no site da Smiles</div>
+        </div>
+        <div class="qfb" id="f3"></div>
+      </div>
+    </div>
+
+    <!-- Lição 5 -->
+    <div class="les" id="l4">
+      <div class="lt">As três alavancas de acúmulo</div>
+      <div class="lb">A maioria das pessoas usa apenas o cartão de crédito — a alavanca mais fraca (25–35%). As três combinadas podem multiplicar por 50x o acúmulo de uma única compra.</div>
+      <div class="ec"><div class="ec-l">1 · Cartão de crédito (25–35%)</div>Use sempre na função crédito. Acumule conforme a pontuação (ex: 2 pts por dólar).</div>
+      <div class="ec"><div class="ec-l">2 · Portal parceiro do programa (35–50%)</div>Compre pelo portal do programa de fidelidade. Mesmo produto, mesmo preço — com pontos extras.</div>
+      <div class="ec"><div class="ec-l">3 · Transferência bonificada (15–45%)</div>Aguarde 100% de bônus para transferir. Dobra suas milhas sem custo extra.</div>
+      <div class="qb" id="qb4">
+        <div class="qq">Qual combinação gera o maior acúmulo numa compra?</div>
+        <div class="qopts">
+          <div class="qo">Usar o cartão de crédito normalmente</div>
+          <div class="qo">Pagar com cashback no débito</div>
+          <div class="qo">Portal parceiro + cartão + transferir bonificado</div>
+          <div class="qo">Assinar o clube de milhas antes de qualquer coisa</div>
+        </div>
+        <div class="qfb" id="f4"></div>
+      </div>
+      <div id="fin" style="display:none"></div>
+    </div>
+
+  </div><!-- /pg-intro -->
+
+</div><!-- /shell -->
+<script src="script.js"></script>
+</body>
+</html>
